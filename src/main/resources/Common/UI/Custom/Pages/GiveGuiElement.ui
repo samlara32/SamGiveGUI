@@ -1,0 +1,28 @@
+$Common = "../Common.ui";
+
+@TileWidth = 128;
+@TileHeight = 104;
+
+Button {
+  Anchor: (Width: @TileWidth, Height: @TileHeight);
+  Padding: (Full: 8);
+  LayoutMode: Top;
+  Style: (
+    Default: (Background: #1a1a1a(0.35)),
+    Hovered: (Background: #2a2a2a(0.4)),
+    Pressed: (Background: #3a3a3a(0.4))
+  );
+
+  ItemIcon #Icon {
+    Anchor: (Width: 64, Height: 64, Bottom: 4);
+    Visible: true;
+  }
+
+  Label #Name {
+    Style: (RenderBold: true, FontSize: 12, TextColor: #ffffff, Alignment: Center);
+  }
+
+  Label #Id {
+    Style: (FontSize: 10, TextColor: #9aa7b5, Alignment: Center);
+  }
+}

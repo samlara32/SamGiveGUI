@@ -1,0 +1,14 @@
+{
+  "Group": "samlara",
+  "Name": "SamGiveGUI",
+  "Description": "A GUI for Give commands",
+  "Version": "0.0.1",
+  "Author": "samlara",
+  "Website": "",
+  "ServerVersion": "*",
+  "Dependencies": {},
+  "OptionalDependencies": {},
+  "DisabledByDefault": false,
+  "Main": "me.samlara.Main",
+  "IncludesAssetPack": true
+}

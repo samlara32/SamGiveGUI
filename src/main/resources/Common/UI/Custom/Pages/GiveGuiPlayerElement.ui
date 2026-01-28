@@ -1,0 +1,19 @@
+$Common = "../Common.ui";
+
+@RowHeight = 26;
+
+@RowStyle = (
+  Default: (Background: #1b2533),
+  Hovered: (Background: #223045),
+  Pressed: (Background: #2a3b52)
+);
+
+Button {
+  Anchor: (Height: @RowHeight);
+  Style: @RowStyle;
+  Padding: (Horizontal: 8);
+
+  Label #PlayerName {
+    Style: (RenderBold: true, FontSize: 12, TextColor: #d9e2ea, VerticalAlignment: Center);
+  }
+}

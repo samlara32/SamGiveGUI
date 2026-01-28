@@ -1,0 +1,7 @@
+$Common = "../Common.ui";
+
+Group {
+  LayoutMode: Left;
+  Anchor: (Height: 112);
+  Padding: (Bottom: 6);
+}
