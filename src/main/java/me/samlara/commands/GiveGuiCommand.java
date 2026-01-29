@@ -19,6 +19,7 @@ public class GiveGuiCommand extends CommandBase {
 
     public GiveGuiCommand() {
         super("givegui", "Open the give GUI");
+        addAliases("ggui");
     }
 
     @Override
