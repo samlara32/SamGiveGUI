@@ -1,11 +1,13 @@
 package me.samlara.gui;
 
+import com.hypixel.hytale.assetstore.AssetPack;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.protocol.packets.interface_.CustomPageLifetime;
 import com.hypixel.hytale.protocol.packets.interface_.CustomUIEventBindingType;
 import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.asset.AssetModule;
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
 import com.hypixel.hytale.server.core.asset.type.item.config.ItemCategory;
 import com.hypixel.hytale.server.core.asset.type.item.config.ItemQuality;
@@ -72,6 +74,7 @@ public class GiveGuiPage extends InteractiveCustomUIPage<GiveGuiEventData> {
     private String selectedPlayerId;
     private String selectedPlayerName;
     private int quantity = 1;
+    private String modFilter = "";
     private String categoryFilter = "";
     private String sortMode = DEFAULT_SORT_MODE;
     private boolean showHiddenItems = false;
@@ -168,6 +171,11 @@ public class GiveGuiPage extends InteractiveCustomUIPage<GiveGuiEventData> {
         }
         if (eventData.categoryFilter != null) {
             categoryFilter = eventData.categoryFilter;
+            page = 0;
+            needsRefresh = true;
+        }
+        if (eventData.modFilter != null) {
+            modFilter = eventData.modFilter;
             page = 0;
             needsRefresh = true;
         }
@@ -300,6 +308,12 @@ public class GiveGuiPage extends InteractiveCustomUIPage<GiveGuiEventData> {
         );
         events.addEventBinding(
                 CustomUIEventBindingType.ValueChanged,
+                "#ModFilter",
+                EventData.of(GiveGuiEventData.KEY_MOD_FILTER, "#ModFilter.Value"),
+                false
+        );
+        events.addEventBinding(
+                CustomUIEventBindingType.ValueChanged,
                 "#CategoryFilter",
                 EventData.of(GiveGuiEventData.KEY_CATEGORY_FILTER, "#CategoryFilter.Value"),
                 false
@@ -361,6 +375,7 @@ public class GiveGuiPage extends InteractiveCustomUIPage<GiveGuiEventData> {
         ui.set("#SelectedPlayer.TextSpans", buildSelectedPlayer());
         ui.set("#SelectedName.TextSpans", buildSelectedName());
         ui.set("#SelectedId.TextSpans", buildSelectedId());
+        ui.set("#ModFilter.Value", modFilter);
         ui.set("#CategoryFilter.Value", categoryFilter);
         ui.set("#SortMode.Value", sortMode);
         ui.set("#ShowHiddenItems #CheckBox.Value", showHiddenItems);
@@ -368,8 +383,29 @@ public class GiveGuiPage extends InteractiveCustomUIPage<GiveGuiEventData> {
     }
 
     private void setFilterEntries(UICommandBuilder ui) {
+        ui.set("#ModFilter.Entries", buildModEntries());
         ui.set("#CategoryFilter.Entries", buildCategoryEntries());
         ui.set("#SortMode.Entries", buildSortEntries());
+    }
+
+    private List<DropdownEntryInfo> buildModEntries() {
+        List<DropdownEntryInfo> entries = new ArrayList<>();
+        entries.add(new DropdownEntryInfo(
+                LocalizableString.fromString("All Mods"),
+                ""
+        ));
+        for (AssetPack pack : AssetModule.get().getAssetPacks()) {
+            Set<String> keys = Item.getAssetMap().getKeysForPack(pack.getName());
+            if (keys == null || keys.isEmpty()) {
+                continue;
+            }
+            String name = pack.getManifest() == null ? pack.getName() : pack.getManifest().getName();
+            entries.add(new DropdownEntryInfo(
+                    LocalizableString.fromString(name),
+                    pack.getName()
+            ));
+        }
+        return entries;
     }
 
     private List<DropdownEntryInfo> buildCategoryEntries() {
@@ -470,7 +506,10 @@ public class GiveGuiPage extends InteractiveCustomUIPage<GiveGuiEventData> {
 
     private List<Item> getFilteredItems() {
         List<Item> items = new ArrayList<>(Item.getAssetMap().getAssetMap().values());
-        items.removeIf(this::shouldFilterOut);
+        Set<String> modItemIds = modFilter == null || modFilter.isBlank()
+                ? null
+                : Item.getAssetMap().getKeysForPack(modFilter);
+        items.removeIf(item -> shouldFilterOut(item, modItemIds));
         Comparator<Item> comparator = COMPARATORS
                 .getOrDefault(sortMode, CATEGORY_COMPARATOR)
                 .apply(owningPlayerRef);
@@ -491,7 +530,7 @@ public class GiveGuiPage extends InteractiveCustomUIPage<GiveGuiEventData> {
         }
     }
 
-    private boolean shouldFilterOut(Item item) {
+    private boolean shouldFilterOut(Item item, Set<String> modItemIds) {
         if ("Unknown".equals(item.getId())) {
             return true;
         }
@@ -520,6 +559,10 @@ public class GiveGuiPage extends InteractiveCustomUIPage<GiveGuiEventData> {
             if (!match) {
                 return true;
             }
+        }
+
+        if (modItemIds != null && !modItemIds.contains(item.getId())) {
+            return true;
         }
 
         return !matchesQuery(item);
@@ -633,6 +676,7 @@ public class GiveGuiPage extends InteractiveCustomUIPage<GiveGuiEventData> {
         searchInput = "";
         searchQuery = "";
         searchTerms = Collections.emptyList();
+        modFilter = "";
         categoryFilter = "";
         sortMode = DEFAULT_SORT_MODE;
         showHiddenItems = false;

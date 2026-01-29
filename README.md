@@ -7,6 +7,10 @@ commands or config files.
 
 ## Features
 
+### Version
+
+- Current release: 1.0.1
+
 ### Item details
 
 - Item name and ID
@@ -20,6 +24,7 @@ commands or config files.
 
 ### Filters
 
+- Mods: show only items registered by a selected mod
 - Categories: filter by main category and subcategory
 
 ### Giving items

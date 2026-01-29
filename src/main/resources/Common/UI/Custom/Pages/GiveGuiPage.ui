@@ -68,6 +68,16 @@ $Common.@PageOverlay {
           }
 
           Label {
+            Text: "Mods";
+            Padding: (Top: 10);
+            Style: (FontSize: 18, RenderBold: true, TextColor: #d9e2ea);
+          }
+
+          $Common.@DropdownBox #ModFilter {
+            Anchor: (Width: 280, Height: 30);
+          }
+
+          Label {
             Text: "Categories";
             Padding: (Top: 10);
             Style: (FontSize: 18, RenderBold: true, TextColor: #d9e2ea);
