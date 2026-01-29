@@ -9,7 +9,7 @@ commands or config files.
 
 ### Version
 
-- Current release: 1.0.1
+- Current release: 1.0.2
 
 ### Item details
 
@@ -36,6 +36,7 @@ target inventory.
 ## Usage
 
 - Run `/givegui` to open the GUI.
+- Alias: `/ggui`
 
 ## Configuration
 
